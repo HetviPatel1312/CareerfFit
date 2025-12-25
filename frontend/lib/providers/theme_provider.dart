@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider extends ChangeNotifier {
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.dark; // Default to dark mode
   
   ThemeMode get themeMode => _themeMode;
   
@@ -19,7 +19,8 @@ class ThemeProvider extends ChangeNotifier {
   
   void _loadThemeMode() async {
     final prefs = await SharedPreferences.getInstance();
-    final themeModeIndex = prefs.getInt('theme_mode') ?? 0;
+    // Default to dark mode (index 2) if no preference is saved
+    final themeModeIndex = prefs.getInt('theme_mode') ?? 2;
     _themeMode = ThemeMode.values[themeModeIndex];
     notifyListeners();
   }

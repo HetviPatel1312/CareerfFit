@@ -84,7 +84,7 @@ class TermsConditionsScreen extends StatelessWidget {
                   
                   _buildSection(
                     '2. Use License',
-                    'Permission is granted to temporarily download one copy of CareerFit for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:\n\n• Modify or copy the materials\n• Use the materials for any commercial purpose or for any public display\n• Attempt to reverse engineer any software contained in CareerFit\n• Remove any copyright or other proprietary notations from the materials',
+                    'Permission is granted to temporarily download one copy of CareerFit for personal, non-commercial transitory viewing only.',
                   ).animate().slideX(delay: 800.ms, duration: 600.ms),
                   
                   _buildSection(
@@ -94,38 +94,19 @@ class TermsConditionsScreen extends StatelessWidget {
                   
                   _buildSection(
                     '4. Privacy Policy',
-                    'Your privacy is important to us. Our Privacy Policy explains how we collect, use, and protect your information when you use our service. By using our service, you agree to the collection and use of information in accordance with our Privacy Policy.',
+                    'Your privacy is important to us. Our Privacy Policy explains how we collect, use, and protect your information when you use our service.',
                   ).animate().slideX(delay: 1200.ms, duration: 600.ms),
                   
                   _buildSection(
                     '5. Prohibited Uses',
-                    'You may not use our service:\n\n• For any unlawful purpose or to solicit others to perform unlawful acts\n• To violate any international, federal, provincial, or state regulations, rules, laws, or local ordinances\n• To infringe upon or violate our intellectual property rights or the intellectual property rights of others\n• To harass, abuse, insult, harm, defame, slander, disparage, intimidate, or discriminate\n• To submit false or misleading information',
+                    'You may not use our service:\n• For any unlawful purpose or to solicit others to perform unlawful acts',
                   ).animate().slideX(delay: 1400.ms, duration: 600.ms),
                   
                   _buildSection(
                     '6. Content',
                     'Our service allows you to post, link, store, share and otherwise make available certain information, text, graphics, videos, or other material. You are responsible for the content that you post to the service, including its legality, reliability, and appropriateness.',
                   ).animate().slideX(delay: 1600.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '7. Termination',
-                    'We may terminate or suspend your account and bar access to the service immediately, without prior notice or liability, under our sole discretion, for any reason whatsoever and without limitation, including but not limited to a breach of the Terms.',
-                  ).animate().slideX(delay: 1800.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '8. Disclaimer',
-                    'The information on this service is provided on an "as is" basis. To the fullest extent permitted by law, this Company excludes all representations, warranties, conditions and terms relating to our service and the use of this service.',
-                  ).animate().slideX(delay: 2000.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '9. Governing Law',
-                    'These Terms shall be interpreted and governed by the laws of the jurisdiction in which our company is located, without regard to its conflict of law provisions.',
-                  ).animate().slideX(delay: 2200.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '10. Changes to Terms',
-                    'We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will provide at least 30 days notice prior to any new terms taking effect.',
-                  ).animate().slideX(delay: 2400.ms, duration: 600.ms),
+
                   
                   const SizedBox(height: 32),
                   

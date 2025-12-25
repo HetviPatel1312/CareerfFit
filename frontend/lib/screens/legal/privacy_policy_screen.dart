@@ -77,57 +77,38 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   const SizedBox(height: 32),
                   
                   // Content
-                  _buildSection(
-                    '1. Information We Collect',
-                    'We collect information you provide directly to us, such as when you create an account, complete a questionnaire, or contact us for support. This may include:\n\n• Personal information (name, email address, phone number)\n• Career-related information (education, experience, interests)\n• Questionnaire responses and career preferences\n• Communication records when you contact us',
-                  ).animate().slideX(delay: 600.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '2. How We Use Your Information',
-                    'We use the information we collect to:\n\n• Provide, maintain, and improve our services\n• Process your career assessments and provide recommendations\n• Send you technical notices, updates, and support messages\n• Respond to your comments and questions\n• Develop new products and services\n• Personalize your experience with our platform',
-                  ).animate().slideX(delay: 800.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '3. Information Sharing',
-                    'We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except in the following circumstances:\n\n• With your explicit consent\n• To comply with legal obligations\n• To protect our rights and safety\n• In connection with a business transfer or acquisition\n• With service providers who assist us in operating our platform',
-                  ).animate().slideX(delay: 1000.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '4. Data Security',
-                    'We implement appropriate technical and organizational security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. These measures include:\n\n• Encryption of data in transit and at rest\n• Regular security assessments and updates\n• Access controls and authentication\n• Secure data centers and infrastructure',
-                  ).animate().slideX(delay: 1200.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '5. Cookies and Tracking',
-                    'We use cookies and similar tracking technologies to enhance your experience on our platform. These technologies help us:\n\n• Remember your preferences and settings\n• Analyze how you use our services\n• Improve our platform functionality\n• Provide personalized content and recommendations',
-                  ).animate().slideX(delay: 1400.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '6. Your Rights',
-                    'You have the right to:\n\n• Access your personal information\n• Correct inaccurate or incomplete data\n• Delete your personal information\n• Object to processing of your data\n• Data portability\n• Withdraw consent at any time\n• Lodge a complaint with supervisory authorities',
-                  ).animate().slideX(delay: 1600.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '7. Data Retention',
-                    'We retain your personal information for as long as necessary to provide our services and fulfill the purposes outlined in this privacy policy. We will delete or anonymize your personal information when:\n\n• You request account deletion\n• The information is no longer necessary for our services\n• Legal retention periods expire',
-                  ).animate().slideX(delay: 1800.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '8. Children\'s Privacy',
-                    'Our services are not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13. If we become aware that we have collected personal information from a child under 13, we will take steps to delete such information.',
-                  ).animate().slideX(delay: 2000.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '9. International Transfers',
-                    'Your information may be transferred to and processed in countries other than your own. We ensure that such transfers comply with applicable data protection laws and implement appropriate safeguards to protect your personal information.',
-                  ).animate().slideX(delay: 2200.ms, duration: 600.ms),
-                  
-                  _buildSection(
-                    '10. Changes to This Policy',
-                    'We may update this privacy policy from time to time. We will notify you of any changes by posting the new privacy policy on this page and updating the "Last updated" date. We encourage you to review this privacy policy periodically.',
-                  ).animate().slideX(delay: 2400.ms, duration: 600.ms),
-                  
-                  const SizedBox(height: 32),
+                   _buildSection(
+                      '1. Information We Collect',
+                      'We collect information that you provide directly to us, including:\n\n'
+                          '• Personal information (name, email address)\n'
+                          '• Professional information (skills, experience)\n'
+                          '• Career preferences and goals\n'
+                          '• Usage data and interaction with our platform',
+                    ),
+                    _buildSection(
+                      '2. How We Use Your Information',
+                      'We use the collected information to:\n\n'
+                          '• Provide personalized career recommendations\n'
+                          '• Analyze and improve our services\n'
+                          '• Communicate with you about our services\n'
+                          '• Ensure the security of your account',
+                    ),
+                    _buildSection(
+                      '3. Data Security',
+                      'We implement industry-standard security measures to protect your information:\n\n'
+                          '• Encryption of data in transit and at rest\n'
+                          '• Secure authentication mechanisms\n'
+                          '• Regular security audits and updates\n'
+                          '• Restricted access to personal information',
+                    ),
+                    _buildSection(
+                      '4. Information Sharing',
+                      'We do not sell or share your personal information with third parties except:\n\n'
+                          '• With your consent\n'
+                          '• To comply with legal obligations\n'
+                          '• To protect our rights and safety',
+                    ),
+                     SizedBox(height: 32),
                   
                   // Data Protection Notice
                   Container(

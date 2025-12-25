@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_theme.dart';
 import '../../widgets/glassmorphic_container.dart';
+import '../../widgets/error_dialog.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -44,11 +46,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (success && mounted) {
         context.go('/dashboard');
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(authProvider.error ?? 'Registration failed'),
-            backgroundColor: AppTheme.errorColor,
-          ),
+        ErrorDialog.show(
+          context,
+          error: authProvider.error,
+          title: 'Registration Failed',
         );
       }
     }
@@ -57,84 +58,74 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppTheme.primaryColor.withAlpha((0.1 * 255).round()),
-              AppTheme.secondaryColor.withAlpha((0.1 * 255).round()),
-              AppTheme.accentColor.withAlpha((0.1 * 255).round()),
-            ],
+      body: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppTheme.primaryColor.withAlpha((0.1 * 255).round()),
+                  AppTheme.secondaryColor.withAlpha((0.1 * 255).round()),
+                  AppTheme.accentColor.withAlpha((0.1 * 255).round()),
+                ],
+              ),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 80, 24, 24),
             child: Column(
               children: [
                 const SizedBox(height: 40),
 
                 // Logo and Welcome Text
-                Column(
-                  children: [
-                    Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.primaryColor
-                                .withAlpha((0.3 * 255).round()),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                // Registration Hero Illustration
+                Container(
+                  height: 160,
+                  width: 160,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha:  0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha:  0.2), width: 2),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(
+                        Icons.person_add_alt_1_rounded,
+                        size: 80,
+                        color: Colors.white.withValues(alpha:  0.9),
                       ),
-                      child: const Icon(
-                        Icons.trending_up,
-                        size: 40,
-                        color: Color.fromARGB(255, 121, 160, 181),
+                      Positioned(
+                        right: 35,
+                        bottom: 35,
+                        child: Icon(Icons.check_circle_rounded, size: 30, color: Colors.greenAccent.withValues(alpha:  0.9)),
                       ),
-                    ).animate().scale(
-                          duration: 600.ms,
-                          curve: Curves.elasticOut,
-                        ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Join CareerFit!',
-                      style: AppTheme.heading2.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    )
-                        .animate()
-                        .fadeIn(
-                          duration: 600.ms,
-                          delay: 200.ms,
-                        )
-                        .slideY(
-                          begin: 0.3,
-                          duration: 600.ms,
-                          delay: 200.ms,
-                        ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Start your personalized career journey today',
-                      style: AppTheme.bodyMedium.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha((0.7 * 255).round()),
-                      ),
-                    ).animate().fadeIn(
-                          duration: 600.ms,
-                          delay: 400.ms,
-                        ),
-                  ],
-                ),
+                    ],
+                  ),
+                ).animate().scale(delay: 200.ms, duration: 600.ms, curve: Curves.elasticOut),
+
+                const SizedBox(height: 24),
+
+                Text(
+                  'Join CareerFit',
+                  style: AppTheme.heading2.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.0,
+                  ),
+                ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
+                
+                const SizedBox(height: 8),
+                Text(
+                  'Create an account to start your journey',
+                  textAlign: TextAlign.center,
+                  style: AppTheme.bodyMedium.copyWith(
+                    color: Colors.white.withValues(alpha:  0.8),
+                  ),
+                ).animate().fadeIn(delay: 500.ms, duration: 600.ms),
 
                 const SizedBox(height: 32),
 
@@ -158,8 +149,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         // Username Field
                         TextFormField(
                           controller: _usernameController,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Username',
+                            floatingLabelStyle: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            errorStyle: TextStyle(
+                              color: Color(0xFF0D47A1),
+                              fontWeight: FontWeight.bold,
+                            ),
                             prefixIcon: Icon(Icons.person_outline),
                           ),
                           validator: (value) {
@@ -179,8 +178,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Email',
+                            floatingLabelStyle: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            errorStyle: TextStyle(
+                              color: Color(0xFF0D47A1),
+                              fontWeight: FontWeight.bold,
+                            ),
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
                           validator: (value) {
@@ -203,6 +210,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscurePassword,
                           decoration: InputDecoration(
                             labelText: 'Password',
+                            floatingLabelStyle: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            errorStyle: const TextStyle(
+                              color: Color(0xFF0D47A1),
+                              fontWeight: FontWeight.bold,
+                            ),
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -236,6 +251,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscureConfirmPassword,
                           decoration: InputDecoration(
                             labelText: 'Confirm Password',
+                            floatingLabelStyle: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            errorStyle: const TextStyle(
+                              color: Color(0xFF0D47A1),
+                              fontWeight: FontWeight.bold,
+                            ),
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -309,34 +332,78 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Text(
                       "Already have an account? ",
-                      style: AppTheme.bodyMedium.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha((0.7 * 255).round()),
-                      ),
+                      style: TextStyle(color: Colors.white.withValues(alpha:  0.7)),
                     ),
-                    TextButton(
-                      onPressed: () {
-                        context.go('/login');
-                      },
-                      child: Text(
+                    GestureDetector(
+                      onTap: () => context.go('/login'),
+                      child: const Text(
                         'Sign In',
-                        style: AppTheme.bodyMedium.copyWith(
-                          color: AppTheme.primaryColor,
-                          fontWeight: FontWeight.w600,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ],
-                ).animate().fadeIn(
-                      duration: 600.ms,
-                      delay: 800.ms,
-                    ),
+                ),
+                const SizedBox(height: 20),
               ],
             ),
           ),
         ),
+        Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  color: Colors.white.withValues(alpha:  0.05),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha:  0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: ClipOval(
+                             child: Image.asset('assets/images/logo.png', fit: BoxFit.cover),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text(
+                          'CareerFit',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                           icon: const Icon(Icons.home, color: Colors.white),
+                           onPressed: () {
+                             if (Navigator.of(context).canPop()) {
+                               Navigator.of(context).pop();
+                             } else {
+                               context.go('/splash');
+                             }
+                           },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -19,501 +19,624 @@ class CareerDetailScreen extends StatefulWidget {
 }
 
 class _CareerDetailScreenState extends State<CareerDetailScreen> {
-  CareerRecommendation? _career;
-  bool _isLoading = true;
-  String? _error;
-
   @override
   void initState() {
     super.initState();
-    _loadCareerDetails();
-  }
-
-  Future<void> _loadCareerDetails() async {
-    // In a real app, you would fetch career details from API
-    // For now, we'll create a mock career
-    await Future.delayed(const Duration(seconds: 1));
-
-    setState(() {
-      _career = CareerRecommendation(
-        careerId: widget.careerId,
-        title: 'Data Scientist',
-        description:
-            'Analyzes complex data to help organizations make informed decisions using statistical methods and machine learning.',
-        category: 'Technology',
-        averageSalary: 95000.0,
-        demandScore: 85,
-        requiredSkills: [
-          'Python',
-          'SQL',
-          'Machine Learning',
-          'Statistics',
-          'R',
-          'Data Visualization',
-        ],
-        learningResources: [
-          'Coursera Data Science Course',
-          'Kaggle Learn',
-          'Python for Data Science',
-          'Statistics for Data Science',
-        ],
-        roadmapSteps: [
-          RoadmapStep(
-            title: 'Learn Python Basics',
-            description:
-                'Master Python programming fundamentals including variables, functions, and data structures.',
-            order: 1,
-            difficulty: 'Beginner',
-            resources: ['Python.org tutorial', 'Codecademy Python'],
-            estimatedTimeHours: 40,
-          ),
-          RoadmapStep(
-            title: 'Data Analysis with Pandas',
-            description:
-                'Learn to manipulate and analyze data using pandas library.',
-            order: 2,
-            difficulty: 'Beginner',
-            resources: ['Pandas documentation', 'DataCamp course'],
-            estimatedTimeHours: 30,
-          ),
-          RoadmapStep(
-            title: 'Statistics Fundamentals',
-            description:
-                'Understand statistical concepts and their applications in data science.',
-            order: 3,
-            difficulty: 'Intermediate',
-            resources: ['Khan Academy Statistics', 'Statistics book'],
-            estimatedTimeHours: 50,
-          ),
-          RoadmapStep(
-            title: 'Machine Learning',
-            description:
-                'Learn machine learning algorithms and their implementation.',
-            order: 4,
-            difficulty: 'Advanced',
-            resources: ['Scikit-learn documentation', 'ML course'],
-            estimatedTimeHours: 80,
-          ),
-        ],
-        minimumLearningTimeMonths: 12,
-        matchScore: 88,
-      );
-      _isLoading = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<CareerProvider>(context, listen: false)
+          .fetchCareerDetails(widget.careerId);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
+    return Consumer<CareerProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoading) {
+          return Scaffold(
+            backgroundColor: const Color(0xFF0F172A),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Loading career details...',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
 
-    if (_error != null || _career == null) {
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Career Details'),
-        ),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: Colors.red,
+        final career = provider.selectedCareer;
+
+        if (provider.error != null || career == null) {
+          return Scaffold(
+            backgroundColor: const Color(0xFF0F172A),
+            appBar: AppBar(
+              title: const Text('Career Details'),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+            ),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: Colors.red,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Error loading career details',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    provider.error ?? 'Career not found',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      } else {
+                        context.go('/dashboard');
+                      }
+                    },
+                    child: const Text('Back'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Error loading career details',
-                style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          );
+        }
+
+        return Scaffold(
+          backgroundColor: const Color(0xFF0F172A),
+          body: CustomScrollView(
+            slivers: [
+              // Enhanced App Bar
+              SliverAppBar(
+                expandedHeight: 280,
+                pinned: true,
+                backgroundColor: const Color(0xFF0F172A),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () {
+                    // Check if we can pop, otherwise navigate to dashboard
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else {
+                      context.go('/dashboard');
+                    }
+                  },
+                ),
+                flexibleSpace: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    // Calculate if app bar is collapsed
+                    final isCollapsed = constraints.biggest.height <= kToolbarHeight + 50;
+                    
+                    return FlexibleSpaceBar(
+                      title: isCollapsed
+                          ? Text(
+                              career.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : null,
+                      background: Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF6366F1),
+                              Color(0xFF8B5CF6),
+                              Color(0xFFEC4899),
+                            ],
+                          ),
+                        ),
+                        child: Stack(
+                          children: [
+                            // Decorative circles
+                            Positioned(
+                              top: -50,
+                              right: -50,
+                              child: Container(
+                                width: 200,
+                                height: 200,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: -30,
+                              left: -30,
+                              child: Container(
+                                width: 150,
+                                height: 150,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                ),
+                              ),
+                            ),
+                            // Content
+                            Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 100,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(24),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.2),
+                                          blurRadius: 20,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Icon(
+                                      _getCareerIcon(career.category),
+                                      size: 50,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                                    child: Text(
+                                      career.title,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                                    child: Text(
+                                      career.category,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                _error ?? 'Career not found',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => context.go('/dashboard'),
-                child: const Text('Back to Dashboard'),
+
+              // Content
+              SliverToBoxAdapter(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF0F172A),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 24),
+
+                      // Description Card
+                      _buildDescriptionCard(career),
+
+                      const SizedBox(height: 24),
+
+                      // Stats
+                      _buildStatsSection(career),
+
+                      const SizedBox(height: 32),
+
+                      // Required Skills
+                      _buildSkillsSection(career),
+
+                      const SizedBox(height: 32),
+
+                      // Learning Resources
+                      _buildResourcesSection(career),
+
+                      const SizedBox(height: 32),
+
+                      // Roadmap
+                      _buildRoadmapSection(career),
+
+                      const SizedBox(height: 32),
+
+                      // Action Buttons
+                      _buildActionButtons(career),
+
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-      );
-    }
+        );
+      },
+    );
+  }
 
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // App Bar
-          SliverAppBar(
-            expandedHeight: 200,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                _career!.title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+  Widget _buildDescriptionCard(CareerRecommendation career) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF1E293B).withValues(alpha: 0.8),
+              const Color(0xFF334155).withValues(alpha: 0.6),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.1),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.description_outlined,
+                    color: Color(0xFF6366F1),
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Description',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              career.description,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.6,
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
+            ),
+          ],
+        ),
+      ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.2, end: 0),
+    );
+  }
+
+  Widget _buildStatsSection(CareerRecommendation career) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Career Statistics',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  'Average Salary',
+                  career.formattedSalary,
+                  Icons.attach_money,
+                  const Color(0xFF10B981),
                 ),
               ),
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  'Demand Level',
+                  career.demandLevel,
+                  Icons.trending_up,
+                  const Color(0xFF3B82F6),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildStatCard(
+            'Learning Time',
+            '${career.minimumLearningTimeMonths ?? 0} months',
+            Icons.schedule,
+            const Color(0xFFF59E0B),
+            fullWidth: true,
+          ),
+        ],
+      ),
+    ).animate().fadeIn(delay: 200.ms, duration: 600.ms);
+  }
+
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color, {
+    bool fullWidth = false,
+  }) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 100),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.15),
+            color.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: color.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.white.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkillsSection(CareerRecommendation career) {
+    if (career.requiredSkills.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Required Skills',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: career.requiredSkills.map((skill) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
                     colors: [
                       Color(0xFF6366F1),
                       Color(0xFF8B5CF6),
                     ],
                   ),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withAlpha((0.2 * 255).round()),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Icon(
-                          Icons.analytics,
-                          size: 40,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        _career!.category,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
+                child: Text(
+                  skill,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
-              ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    ).animate().fadeIn(delay: 400.ms, duration: 600.ms);
+  }
+
+  Widget _buildResourcesSection(CareerRecommendation career) {
+    if (career.learningResources.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Learning Resources',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
           ),
-
-          // Content
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 16),
+          ...career.learningResources.asMap().entries.map((entry) {
+            final index = entry.key;
+            final resource = entry.value;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+              child: Row(
                 children: [
-                  // Description
-                  _buildSection(
-                    'Description',
-                    _career!.description,
-                    Icons.description,
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.link,
+                      size: 20,
+                      color: Color(0xFF3B82F6),
+                    ),
                   ),
-
-                  const SizedBox(height: 24),
-
-                  // Stats
-                  _buildStatsSection(),
-
-                  const SizedBox(height: 24),
-
-                  // Required Skills
-                  _buildSkillsSection(),
-
-                  const SizedBox(height: 24),
-
-                  // Learning Resources
-                  _buildResourcesSection(),
-
-                  const SizedBox(height: 24),
-
-                  // Roadmap
-                  _buildRoadmapSection(),
-
-                  const SizedBox(height: 24),
-
-                  // Action Buttons
-                  _buildActionButtons(),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      resource,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ),
+            ).animate(delay: Duration(milliseconds: 600 + (index * 100)))
+                .fadeIn()
+                .slideX(begin: -0.2, end: 0);
+          }),
         ],
       ),
     );
   }
 
-  Widget _buildSection(String title, String content, IconData icon) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, color: Theme.of(context).primaryColor),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          content,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ],
-    )
-        .animate()
-        .fadeIn(duration: 600.ms)
-        .slideX(begin: -0.3, end: 0, duration: 600.ms, curve: Curves.easeOut);
-  }
+  Widget _buildRoadmapSection(CareerRecommendation career) {
+    if (career.roadmapSteps.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
-  Widget _buildStatsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.analytics, color: Theme.of(context).primaryColor),
-            const SizedBox(width: 8),
-            Text(
-              'Career Statistics',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                'Average Salary',
-                _career!.formattedSalary,
-                Icons.attach_money,
-                Colors.green,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildStatCard(
-                'Demand Level',
-                _career!.demandLevel,
-                Icons.trending_up,
-                Colors.blue,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildStatCard(
-                'Learning Time',
-                '${_career!.minimumLearningTimeMonths} months',
-                Icons.schedule,
-                Colors.orange,
-              ),
-            ),
-          ],
-        ),
-      ],
-    ).animate().fadeIn(delay: 200.ms, duration: 600.ms).slideY(
-        begin: 0.3,
-        end: 0,
-        delay: 200.ms,
-        duration: 600.ms,
-        curve: Curves.easeOut);
-  }
-
-  Widget _buildStatCard(
-      String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withAlpha((0.1 * 255).round()),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withAlpha((0.3 * 255).round()),
-          width: 1,
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 8),
-          Text(
-            value,
+          const Text(
+            'Learning Roadmap',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: color,
+              color: Colors.white,
             ),
-            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: color.withAlpha((0.8 * 255).round()),
-            ),
-            textAlign: TextAlign.center,
-          ),
+          const SizedBox(height: 20),
+          ...career.roadmapSteps.asMap().entries.map((entry) {
+            final index = entry.key;
+            final step = entry.value;
+            final isLast = index == career.roadmapSteps.length - 1;
+
+            return _buildRoadmapStep(step, index, isLast);
+          }),
         ],
       ),
-    );
-  }
-
-  Widget _buildSkillsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.code, color: Theme.of(context).primaryColor),
-            const SizedBox(width: 8),
-            Text(
-              'Required Skills',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: _career!.requiredSkills.map((skill) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .primaryColor
-                    .withAlpha((0.1 * 255).round()),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Theme.of(context)
-                      .primaryColor
-                      .withAlpha((0.3 * 255).round()),
-                ),
-              ),
-              child: Text(
-                skill,
-                style: TextStyle(
-                  color: Theme.of(context).primaryColor,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    ).animate().fadeIn(delay: 400.ms, duration: 600.ms).slideY(
-        begin: 0.3,
-        end: 0,
-        delay: 400.ms,
-        duration: 600.ms,
-        curve: Curves.easeOut);
-  }
-
-  Widget _buildResourcesSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.library_books, color: Theme.of(context).primaryColor),
-            const SizedBox(width: 8),
-            Text(
-              'Learning Resources',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        ..._career!.learningResources.map((resource) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.grey[300]!),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.link, size: 16, color: Colors.grey[600]),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    resource,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    ).animate().fadeIn(delay: 600.ms, duration: 600.ms).slideY(
-        begin: 0.3,
-        end: 0,
-        delay: 600.ms,
-        duration: 600.ms,
-        curve: Curves.easeOut);
-  }
-
-  Widget _buildRoadmapSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.route, color: Theme.of(context).primaryColor),
-            const SizedBox(width: 8),
-            Text(
-              'Learning Roadmap',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        ..._career!.roadmapSteps.asMap().entries.map((entry) {
-          final index = entry.key;
-          final step = entry.value;
-          final isLast = index == _career!.roadmapSteps.length - 1;
-
-          return _buildRoadmapStep(step, index, isLast);
-        }),
-      ],
-    ).animate().fadeIn(delay: 800.ms, duration: 600.ms).slideY(
-        begin: 0.3,
-        end: 0,
-        delay: 800.ms,
-        duration: 600.ms,
-        curve: Curves.easeOut);
+    ).animate().fadeIn(delay: 800.ms, duration: 600.ms);
   }
 
   Widget _buildRoadmapStep(RoadmapStep step, int index, bool isLast) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -521,11 +644,23 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
           Column(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor,
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF6366F1),
+                      Color(0xFF8B5CF6),
+                    ],
+                  ),
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Center(
                   child: Text(
@@ -533,6 +668,7 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
+                      fontSize: 18,
                     ),
                   ),
                 ),
@@ -540,8 +676,17 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
               if (!isLast)
                 Container(
                   width: 2,
-                  height: 60,
-                  color: Colors.grey[300],
+                  height: 80,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        const Color(0xFF6366F1).withValues(alpha: 0.5),
+                        const Color(0xFF6366F1).withValues(alpha: 0.1),
+                      ],
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -551,18 +696,13 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
           // Step content
           Expanded(
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey[300]!),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha((0.05 * 255).round()),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,19 +712,20 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
                       Expanded(
                         child: Text(
                           step.title,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           color: _getDifficultyColor(step.difficulty)
-                              .withAlpha((0.1 * 255).round()),
-                          borderRadius: BorderRadius.circular(12),
+                              .withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           step.difficulty,
@@ -597,49 +738,64 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   Text(
                     step.description,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: Colors.white.withValues(alpha: 0.8),
+                    ),
                   ),
-                  if (step.estimatedTimeHours != null) ...[
-                    const SizedBox(height: 8),
+                  if (step.estimatedTimeHours != null) ...{
+                    const SizedBox(height: 12),
                     Row(
                       children: [
-                        Icon(Icons.schedule, size: 16, color: Colors.grey[600]),
-                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.schedule,
+                          size: 16,
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.8),
+                        ),
+                        const SizedBox(width: 6),
                         Text(
                           '${step.estimatedTimeHours} hours',
                           style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
+                            fontSize: 13,
+                            color: const Color(0xFFF59E0B).withValues(alpha: 0.8),
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
-                  ],
-                  if (step.resources != null && step.resources!.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(
+                  },
+                  if (step.resources != null && step.resources!.isNotEmpty) ...{
+                    const SizedBox(height: 16),
+                    const Text(
                       'Resources:',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF3B82F6),
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
                     ...step.resources!.map((resource) {
                       return Padding(
-                        padding: const EdgeInsets.only(left: 8, bottom: 2),
+                        padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
                           children: [
-                            Icon(Icons.link, size: 12, color: Colors.grey[600]),
-                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.link,
+                              size: 14,
+                              color: Colors.white.withValues(alpha: 0.5),
+                            ),
+                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 resource,
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
+                                  fontSize: 13,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                 ),
                               ),
                             ),
@@ -647,7 +803,7 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
                         ),
                       );
                     }),
-                  ],
+                  },
                 ],
               ),
             ),
@@ -660,83 +816,232 @@ class _CareerDetailScreenState extends State<CareerDetailScreen> {
   Color _getDifficultyColor(String difficulty) {
     switch (difficulty.toLowerCase()) {
       case 'beginner':
-        return Colors.green;
+        return const Color(0xFF10B981);
       case 'intermediate':
-        return Colors.orange;
+        return const Color(0xFFF59E0B);
       case 'advanced':
-        return Colors.red;
+        return const Color(0xFFEF4444);
       default:
-        return Colors.grey;
+        return const Color(0xFF6B7280);
     }
   }
 
-  Widget _buildActionButtons() {
-    return Consumer<CareerProvider>(
-      builder: (context, careerProvider, child) {
-        return Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => context.go('/dashboard'),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Back to Dashboard'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: careerProvider.isLoading
-                    ? null
-                    : () => _addToDashboard(careerProvider),
-                icon: const Icon(Icons.add),
-                label: const Text('Add to Dashboard'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    ).animate().fadeIn(delay: 1000.ms, duration: 600.ms).slideY(
-        begin: 0.3,
-        end: 0,
-        delay: 1000.ms,
-        duration: 600.ms,
-        curve: Curves.easeOut);
+  IconData _getCareerIcon(String category) {
+    final categoryLower = category.toLowerCase();
+    
+    // Technology & IT
+    if (categoryLower.contains('technology') || categoryLower.contains('software') || 
+        categoryLower.contains('it') || categoryLower.contains('computer')) {
+      return Icons.computer;
+    }
+    // Design & Creative
+    if (categoryLower.contains('design') || categoryLower.contains('graphic') || 
+        categoryLower.contains('creative') || categoryLower.contains('art')) {
+      return Icons.palette;
+    }
+    // Marketing & Sales
+    if (categoryLower.contains('marketing') || categoryLower.contains('sales') || 
+        categoryLower.contains('advertising')) {
+      return Icons.campaign;
+    }
+    // Healthcare & Medical
+    if (categoryLower.contains('healthcare') || categoryLower.contains('medical') || 
+        categoryLower.contains('health') || categoryLower.contains('clinical')) {
+      return Icons.medical_services;
+    }
+    // Science & Research
+    if (categoryLower.contains('science') || categoryLower.contains('research') || 
+        categoryLower.contains('scientific')) {
+      return Icons.science;
+    }
+    // Education & Teaching
+    if (categoryLower.contains('education') || categoryLower.contains('teaching') || 
+        categoryLower.contains('academic')) {
+      return Icons.school;
+    }
+    // Finance & Accounting
+    if (categoryLower.contains('finance') || categoryLower.contains('accounting') || 
+        categoryLower.contains('banking')) {
+      return Icons.account_balance;
+    }
+    // Business & Management
+    if (categoryLower.contains('business') || categoryLower.contains('management') || 
+        categoryLower.contains('executive')) {
+      return Icons.business_center;
+    }
+    // Engineering
+    if (categoryLower.contains('engineering') || categoryLower.contains('engineer')) {
+      return Icons.engineering;
+    }
+    // Data & Analytics
+    if (categoryLower.contains('data') || categoryLower.contains('analytics') || 
+        categoryLower.contains('analyst')) {
+      return Icons.analytics;
+    }
+    // Media & Communication
+    if (categoryLower.contains('media') || categoryLower.contains('communication') || 
+        categoryLower.contains('journalism')) {
+      return Icons.article;
+    }
+    // Law & Legal
+    if (categoryLower.contains('law') || categoryLower.contains('legal') || 
+        categoryLower.contains('attorney')) {
+      return Icons.gavel;
+    }
+    // Construction & Architecture
+    if (categoryLower.contains('construction') || categoryLower.contains('architecture') || 
+        categoryLower.contains('building')) {
+      return Icons.architecture;
+    }
+    // Default
+    return Icons.work;
   }
 
-  Future<void> _addToDashboard(CareerProvider careerProvider) async {
-    if (_career!.careerId != null) {
-      final success = await careerProvider.addCareerToDashboard(
-        _career!.careerId!,
-        _career!.matchScore ?? 0,
+  Widget _buildActionButtons(CareerRecommendation career) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Consumer<CareerProvider>(
+        builder: (context, careerProvider, child) {
+          return Column(
+            children: [
+              // Add to Dashboard Button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: careerProvider.isCareerLoading(career.careerId!)
+                      ? null
+                      : () => _addToDashboard(careerProvider, career),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6366F1),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (careerProvider.isCareerLoading(career.careerId!))
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      else
+                        const Icon(Icons.add, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        careerProvider.isCareerLoading(career.careerId!)
+                            ? 'Adding...'
+                            : 'Add to Bookmark',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Back Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        } else {
+                          context.go('/dashboard');
+                        }
+                      },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.arrow_back, size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'Back',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ).animate().fadeIn(delay: 1000.ms, duration: 600.ms);
+  }
+
+  Future<void> _addToDashboard(
+      CareerProvider careerProvider, CareerRecommendation career) async {
+    if (career.careerId != null) {
+      // Bookmark the career (backend will create UserCareer if needed)
+      final bookmarked = await careerProvider.bookmarkCareer(
+        career.careerId!,
+        true,
       );
 
-      if (success && mounted) {
+      if (bookmarked && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${_career!.title} added to dashboard'),
-            backgroundColor: Colors.green,
+            content: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text('Added in Bookmark'),
+                ),
+              ],
+            ),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            duration: const Duration(seconds: 3),
           ),
         );
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(careerProvider.error ?? 'Failed to add career'),
-            backgroundColor: Colors.red,
+            content: Row(
+              children: [
+                const Icon(Icons.error, color: Colors.white),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(careerProvider.error ?? 'Failed to add career'),
+                ),
+              ],
+            ),
+            backgroundColor: const Color(0xFFEF4444),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            duration: const Duration(seconds: 4),
           ),
         );
       }

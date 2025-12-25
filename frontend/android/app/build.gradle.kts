@@ -1,49 +1,36 @@
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id("org.jetbrains.kotlin.android")
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val flutterVersionCode: Int = (project.findProperty("flutterVersionCode") as String).toInt()
+val flutterVersionName: String = project.findProperty("flutterVersionName") as String
+
 android {
     namespace = "com.example.careerfit_frontend"
+    compileSdk = 36
 
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = "25.2.9519653" // ✅ Add this line to fix NDK error
-
-    // If you don’t need native code, you can safely remove this block
-    externalNativeBuild {
-        cmake {
-            version = "3.22.1"
-        }
+    defaultConfig {
+        applicationId = "com.example.careerfit_frontend"
+        minSdk = flutter.minSdkVersion
+        targetSdk = 34
+        versionCode = flutterVersionCode
+        versionName = flutterVersionName
     }
 
-    packagingOptions {
-        exclude("**/libflutter.so")
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
-    defaultConfig {
-        applicationId = "com.example.careerfit_frontend"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
-    }
-
-    buildTypes {
-        release {
-            // TODO: Replace with your real signing config before publishing
-            signingConfig = signingConfigs.getByName("debug")
-        }
+        jvmTarget = "11"
     }
 }
 

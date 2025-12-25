@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../screens/app_logo_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/user_login_screen.dart';
@@ -9,14 +10,29 @@ import '../screens/questionnaire/questionnaire_screen.dart';
 import '../screens/recommendations/recommendations_screen.dart';
 import '../screens/dashboard/dashboard_screen.dart';
 import '../screens/admin/admin_dashboard_screen.dart';
+import '../screens/admin/user_management_screen.dart';
+import '../screens/admin/career_management_screen.dart';
+import '../screens/admin/add_career_form_screen.dart';
+import '../screens/admin/analytics_screen.dart';
+import '../screens/admin/admin_profile_screen.dart';
 import '../screens/career/career_detail_screen.dart';
+import '../screens/dashboard/saved_careers_screen.dart';
+import '../screens/dashboard/careers_screen.dart';
 import '../screens/legal/terms_conditions_screen.dart';
 import '../screens/legal/privacy_policy_screen.dart';
+import '../widgets/main_layout.dart';
+import '../widgets/admin_main_layout.dart';
+import '../screens/profile/profile_screen.dart';
+import '../screens/settings/backend_config_screen.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: '/splash',
+    initialLocation: '/app-logo',
     routes: [
+      GoRoute(
+        path: '/app-logo',
+        builder: (context, state) => const AppLogoScreen(),
+      ),
       GoRoute(
         path: '/splash',
         builder: (context, state) => const SplashScreen(),
@@ -41,17 +57,74 @@ class AppRouter {
         path: '/questionnaire',
         builder: (context, state) => const QuestionnaireScreen(),
       ),
+      ShellRoute(
+        builder: (context, state, child) {
+          return MainLayout(
+            currentPath: state.uri.toString(),
+            child: child,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: '/dashboard',
+            builder: (context, state) => const DashboardScreen(),
+          ),
+          GoRoute(
+            path: '/careers',
+            builder: (context, state) => const CareersScreen(),
+          ),
+          GoRoute(
+            path: '/saved-careers',
+            builder: (context, state) => const SavedCareersScreen(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/backend-config',
+        builder: (context, state) => const BackendConfigScreen(),
+      ),
       GoRoute(
         path: '/recommendations',
         builder: (context, state) => const RecommendationsScreen(),
       ),
-      GoRoute(
-        path: '/dashboard',
-        builder: (context, state) => const DashboardScreen(),
-      ),
-      GoRoute(
-        path: '/admin-dashboard',
-        builder: (context, state) => const AdminDashboardScreen(),
+      ShellRoute(
+        builder: (context, state, child) {
+          // AdminMainLayout will handle role checking internally
+          return AdminMainLayout(
+            currentPath: state.uri.toString(),
+            child: child,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: '/admin-dashboard',
+            builder: (context, state) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/users',
+            builder: (context, state) => const UserManagementScreen(),
+          ),
+          GoRoute(
+            path: '/admin/careers',
+            builder: (context, state) => const CareerManagementScreen(),
+          ),
+          GoRoute(
+            path: '/admin/careers/add',
+            builder: (context, state) => const AddCareerFormScreen(),
+          ),
+          GoRoute(
+            path: '/admin/analytics',
+            builder: (context, state) => const AnalyticsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/profile',
+            builder: (context, state) => const AdminProfileScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/career/:careerId',

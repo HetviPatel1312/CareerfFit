@@ -7,6 +7,7 @@ class AuthResponse {
   final String email;
   final String firstName;
   final String lastName;
+  final String role;
 
   AuthResponse({
     required this.token,
@@ -15,6 +16,7 @@ class AuthResponse {
     required this.email,
     required this.firstName,
     required this.lastName,
+    required this.role,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
@@ -25,6 +27,7 @@ class AuthResponse {
       email: json['email'],
       firstName: json['firstName'],
       lastName: json['lastName'],
+      role: json['role'] ?? 'USER',
     );
   }
 
@@ -34,7 +37,7 @@ class AuthResponse {
       email: email,
       firstName: firstName,
       lastName: lastName,
-      role: 'USER', // Default role for auth response
+      role: role,
       createdAt: DateTime.now(),
     );
   }

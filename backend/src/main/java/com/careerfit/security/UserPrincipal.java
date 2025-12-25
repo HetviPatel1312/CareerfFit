@@ -32,7 +32,7 @@ public class UserPrincipal implements UserDetails {
         
         return new UserPrincipal(
             user.getId(),
-            user.getFirstName(),
+            user.getEmail(), // Use email as username
             user.getEmail(),
             user.getPassword(),
             authorities

@@ -14,6 +14,15 @@ class RecommendationsScreen extends StatefulWidget {
 }
 
 class _RecommendationsScreenState extends State<RecommendationsScreen> {
+  String _selectedCategory = 'All';
+  final List<String> _categories = [
+    'All',
+    'Technology',
+    'Business',
+    'Finance',
+    'Design',
+    'Health'
+  ];
   @override
   void initState() {
     super.initState();
@@ -28,18 +37,45 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+    
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Your Career Recommendations'),
+        title: Text(
+          'Recommendations',
+          style: TextStyle(
+            color: textColor,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        actions: [
-          TextButton(
-            onPressed: () => context.go('/dashboard'),
-            child: const Text('Dashboard'),
-          ),
-        ],
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: textColor),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/dashboard');
+            }
+          },
+        ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else {
+            context.go('/dashboard');
+          }
+        },
+        backgroundColor: const Color(0xFF6366F1),
+        icon: const Icon(Icons.dashboard, color: Colors.white),
+        label: const Text('Dashboard', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: Consumer2<QuestionnaireProvider, CareerProvider>(
         builder: (context, questionnaireProvider, careerProvider, child) {
           if (questionnaireProvider.isLoading) {
@@ -110,23 +146,60 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      Text(
-                        'AI-Powered Career Recommendations',
-                        style:
-                            Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                        textAlign: TextAlign.center,
-                      ),
                       const SizedBox(height: 8),
                       Text(
-                        'Based on your assessment, here are careers that match your profile',
+                        'Based on your assessment',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white.withValues(alpha: 0.6)
+                                  : Colors.grey[600],
                             ),
                         textAlign: TextAlign.center,
                       ),
                     ],
+                  ),
+                ),
+
+                // Filters
+                Container(
+                  height: 50,
+                  margin: const EdgeInsets.only(bottom: 20),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _categories.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final category = _categories[index];
+                      final isSelected = _selectedCategory == category;
+                      final isDark = Theme.of(context).brightness == Brightness.dark;
+                      
+                      return ChoiceChip(
+                        label: Text(category),
+                        selected: isSelected,
+                        onSelected: (selected) {
+                          setState(() => _selectedCategory = category);
+                        },
+                        backgroundColor: isDark 
+                            ? const Color(0xFF1E293B)
+                            : Colors.grey[200],
+                        selectedColor: Theme.of(context).colorScheme.primary,
+                        labelStyle: TextStyle(
+                          color: isSelected 
+                              ? Colors.white 
+                              : (isDark ? Colors.white70 : Colors.grey[700]),
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: BorderSide(
+                            color: isSelected 
+                                ? Colors.transparent 
+                                : (isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.3)),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
 
@@ -137,12 +210,19 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: questionnaireProvider.recommendations.length,
                   itemBuilder: (context, index) {
-                    final recommendation =
-                        questionnaireProvider.recommendations[index];
+                    final recommendation = questionnaireProvider.recommendations[index];
+                    // Filter Logic
+                    if (_selectedCategory != 'All' && 
+                        !recommendation.category.contains(_selectedCategory) &&
+                        !recommendation.title.contains(_selectedCategory)) {
+                       return const SizedBox.shrink(); 
+                    }
+                    
                     return _buildRecommendationCard(
                         recommendation, careerProvider, questionnaireProvider);
                   },
                 ),
+                const SizedBox(height: 80),
               ],
             ),
           );
@@ -160,213 +240,206 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       child: Card(
         elevation: 4,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: InkWell(
-          onTap: () {
-            if (recommendation.careerId != null) {
-              context.go('/career/${recommendation.careerId}');
-            }
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header Row
-                Row(
-                  children: [
-                    // Career Icon
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withAlpha((0.1 * 255).round()),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        _getCareerIcon(recommendation.category),
-                        size: 30,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-
-                    const SizedBox(width: 16),
-
-                    // Title and Category
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            recommendation.title,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            recommendation.category,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Colors.grey[600],
-                                ),
-                          ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Row - Title and Match Score
+              Row(
+                children: [
+                  // Career Icon
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF6366F1),
+                          Color(0xFF8B5CF6),
                         ],
                       ),
+                      borderRadius: BorderRadius.circular(14),
                     ),
+                    child: Icon(
+                      _getCareerIcon(recommendation.category),
+                      size: 28,
+                      color: Colors.white,
+                    ),
+                  ),
 
-                    // Match Score
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color:
-                            _getMatchScoreColor(recommendation.matchScore ?? 0),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '${recommendation.matchScore ?? 0}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                  const SizedBox(width: 16),
+
+                  // Title and Category
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          recommendation.title,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
+                        const SizedBox(height: 4),
+                        Text(
+                          recommendation.category,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                color: Colors.grey[600],
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  // Match Score Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          _getMatchScoreColor(recommendation.matchScore ?? 0),
+                          _getMatchScoreColor(recommendation.matchScore ?? 0)
+                              .withValues(alpha:  0.8),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _getMatchScoreColor(
+                                  recommendation.matchScore ?? 0)
+                              .withValues(alpha:  0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      '${recommendation.matchScore ?? 0}%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
 
-                const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-                // Description
-                Text(
-                  recommendation.description,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-
-                const SizedBox(height: 16),
-
-                // Stats Row
-                Row(
-                  children: [
-                    _buildStatChip(
+              // Stats Row - Salary, Demand, Duration
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildStatChip(
                       Icons.attach_money,
                       recommendation.formattedSalary,
-                      Colors.green,
+                      const Color(0xFF10B981),
                     ),
-                    const SizedBox(width: 12),
-                    _buildStatChip(
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildStatChip(
                       Icons.trending_up,
                       recommendation.demandLevel,
-                      Colors.blue,
+                      const Color(0xFF3B82F6),
                     ),
-                    const SizedBox(width: 12),
-                    _buildStatChip(
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildStatChip(
                       Icons.schedule,
-                      '${recommendation.minimumLearningTimeMonths ?? 0} months',
-                      Colors.orange,
+                      '${recommendation.minimumLearningTimeMonths ?? 0} ${(recommendation.minimumLearningTimeMonths ?? 0) == 1 ? 'month' : 'months'}',
+                      const Color(0xFFF59E0B),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
 
-                const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-                // Skills Preview
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: recommendation.requiredSkills.take(3).map((skill) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(12),
+              // Action Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        if (recommendation.careerId != null) {
+                          context.go('/career/${recommendation.careerId}');
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Career details not available'),
+                              backgroundColor: Colors.orange,
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.info_outline, size: 18),
+                      label: const Text('View Details'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E293B),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.1),
+                          ),
+                        ),
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child: Text(
-                        skill,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    );
-                  }).toList(),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Action Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          if (recommendation.careerId != null) {
-                            context.go('/career/${recommendation.careerId}');
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Career details not available'),
-                                backgroundColor: Colors.orange,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: careerProvider.isCareerLoading(recommendation.careerId!)
+                          ? null
+                          : () =>
+                              _addToDashboard(recommendation, careerProvider),
+                      icon: careerProvider.isCareerLoading(recommendation.careerId!)
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white),
                               ),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.info_outline, size: 18),
-                        label: const Text('View Details'),
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                            )
+                          : const Icon(Icons.add, size: 18),
+                      label: Text(careerProvider.isCareerLoading(recommendation.careerId!)
+                          ? 'Adding...'
+                          : 'Add to Bookmark'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6366F1),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
                         ),
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: careerProvider.isLoading
-                            ? null
-                            : () =>
-                                _addToDashboard(recommendation, careerProvider),
-                        icon: careerProvider.isLoading
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white),
-                                ),
-                              )
-                            : const Icon(Icons.add, size: 18),
-                        label: Text(careerProvider.isLoading
-                            ? 'Adding...'
-                            : 'Add to Dashboard'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).primaryColor,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -395,23 +468,29 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
   Widget _buildStatChip(IconData icon, String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: color.withAlpha((0.1 * 255).round()),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withValues(alpha:  0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: color.withValues(alpha:  0.3),
+          width: 1,
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
         children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 4),
+          Icon(icon, size: 20, color: color),
+          const SizedBox(height: 4),
           Text(
             text,
             style: TextStyle(
-              fontSize: 12,
-              color: color,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
+              color: color,
             ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -419,22 +498,74 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   }
 
   IconData _getCareerIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'technology':
-        return Icons.computer;
-      case 'design':
-        return Icons.palette;
-      case 'marketing':
-        return Icons.campaign;
-      case 'healthcare':
-        return Icons.medical_services;
-      case 'education':
-        return Icons.school;
-      case 'finance':
-        return Icons.account_balance;
-      default:
-        return Icons.work;
+    final categoryLower = category.toLowerCase();
+    
+    // Technology & IT
+    if (categoryLower.contains('technology') || categoryLower.contains('software') || 
+        categoryLower.contains('it') || categoryLower.contains('computer')) {
+      return Icons.computer;
     }
+    // Design & Creative
+    if (categoryLower.contains('design') || categoryLower.contains('graphic') || 
+        categoryLower.contains('creative') || categoryLower.contains('art')) {
+      return Icons.palette;
+    }
+    // Marketing & Sales
+    if (categoryLower.contains('marketing') || categoryLower.contains('sales') || 
+        categoryLower.contains('advertising')) {
+      return Icons.campaign;
+    }
+    // Healthcare & Medical
+    if (categoryLower.contains('healthcare') || categoryLower.contains('medical') || 
+        categoryLower.contains('health') || categoryLower.contains('clinical')) {
+      return Icons.medical_services;
+    }
+    // Science & Research
+    if (categoryLower.contains('science') || categoryLower.contains('research') || 
+        categoryLower.contains('scientific')) {
+      return Icons.science;
+    }
+    // Education & Teaching
+    if (categoryLower.contains('education') || categoryLower.contains('teaching') || 
+        categoryLower.contains('academic')) {
+      return Icons.school;
+    }
+    // Finance & Accounting
+    if (categoryLower.contains('finance') || categoryLower.contains('accounting') || 
+        categoryLower.contains('banking')) {
+      return Icons.account_balance;
+    }
+    // Business & Management
+    if (categoryLower.contains('business') || categoryLower.contains('management') || 
+        categoryLower.contains('executive')) {
+      return Icons.business_center;
+    }
+    // Engineering
+    if (categoryLower.contains('engineering') || categoryLower.contains('engineer')) {
+      return Icons.engineering;
+    }
+    // Data & Analytics
+    if (categoryLower.contains('data') || categoryLower.contains('analytics') || 
+        categoryLower.contains('analyst')) {
+      return Icons.analytics;
+    }
+    // Media & Communication
+    if (categoryLower.contains('media') || categoryLower.contains('communication') || 
+        categoryLower.contains('journalism')) {
+      return Icons.article;
+    }
+    // Law & Legal
+    if (categoryLower.contains('law') || categoryLower.contains('legal') || 
+        categoryLower.contains('attorney')) {
+      return Icons.gavel;
+    }
+    // Construction & Architecture
+    if (categoryLower.contains('construction') || categoryLower.contains('architecture') || 
+        categoryLower.contains('building')) {
+      return Icons.architecture;
+    }
+    // Default
+    return Icons.work;
   }
 
   Color _getMatchScoreColor(int score) {
@@ -458,52 +589,60 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     }
 
     try {
-      final success = await careerProvider.addCareerToDashboard(
+      // Bookmark the career (backend will create UserCareer if needed)
+      final bookmarked = await careerProvider.bookmarkCareer(
         recommendation.careerId!,
-        recommendation.matchScore ?? 0,
+        true,
       );
 
-      if (mounted) {
-        if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.check_circle, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text('${recommendation.title} added to dashboard'),
-                  ),
-                ],
-              ),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 3),
+      if (mounted && bookmarked) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('Added in Bookmark'),
+                ),
+              ],
             ),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.error, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(careerProvider.error ?? 'Failed to add career'),
-                  ),
-                ],
-              ),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 4),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('Failed to add ${recommendation.title}'),
+                ),
+              ],
             ),
-          );
-        }
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Row(
+              children: [
+                const Icon(Icons.error, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('Error: ${e.toString()}'),
+                ),
+              ],
+            ),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
           ),
         );
       }

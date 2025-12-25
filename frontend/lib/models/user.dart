@@ -18,14 +18,33 @@ class User {
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
+    // Handle createdAt parsing with fallback
+    DateTime createdAt;
+    try {
+      createdAt = DateTime.parse(json['createdAt']);
+    } catch (e) {
+      // If parsing fails, use current time as fallback
+      createdAt = DateTime.now();
+    }
+    
+    // Handle role - it might come as an object or string
+    String roleValue = 'USER';
+    if (json['role'] != null) {
+      if (json['role'] is String) {
+        roleValue = json['role'];
+      } else if (json['role'] is Map) {
+        roleValue = json['role']['name'] ?? 'USER';
+      }
+    }
+    
     return User(
-      id: json['id'],
-      email: json['email'],
-      firstName: json['firstName'],
-      lastName: json['lastName'],
+      id: json['id'] is int ? json['id'] : int.parse(json['id'].toString()),
+      email: json['email'] ?? '',
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
       profileImage: json['profileImage'],
-      role: json['role'] ?? 'USER',
-      createdAt: DateTime.parse(json['createdAt']),
+      role: roleValue,
+      createdAt: createdAt,
     );
   }
 

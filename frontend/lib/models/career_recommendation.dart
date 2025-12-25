@@ -74,8 +74,14 @@ class CareerRecommendation {
   }
 
   String get formattedSalary {
-    if (averageSalary == null) return 'Salary not available';
-    return '\$${averageSalary!.toStringAsFixed(0)}';
+    if (averageSalary == null) return 'Not specified';
+    
+    // Format with thousand separators
+    final formatter = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
+    final salaryStr = averageSalary!.toStringAsFixed(0);
+    final formatted = salaryStr.replaceAllMapped(formatter, (Match m) => '${m[1]},');
+    
+    return '\$$formatted';
   }
 
   String get demandLevel {

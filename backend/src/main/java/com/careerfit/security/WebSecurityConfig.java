@@ -63,8 +63,9 @@ public class WebSecurityConfig {
             .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> 
-                auth.requestMatchers("/api/auth/**").permitAll()
+                auth.requestMatchers("/api/auth/signin", "/api/auth/signup").permitAll()
                     .requestMatchers("/api/public/**").permitAll()
+                    .requestMatchers("/api/health", "/health").permitAll() // Health check endpoints
                     .anyRequest().authenticated()
             );
         

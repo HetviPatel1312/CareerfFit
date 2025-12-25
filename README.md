@@ -104,8 +104,8 @@ A modern mobile application that helps students and professionals discover caree
 ### Environment Variables
 ```bash
 # Backend
-GEMINI_API_KEY=your_gemini_api_key
-DB_PASSWORD=your_database_password
+GEMINI_API_KEY=GEMINI_API_KEY
+DB_PASSWORD=postgres
 
 # Frontend
 API_BASE_URL=http://localhost:8080/api
@@ -182,6 +182,19 @@ Please respond with a JSON array of career objects with:
 ```
 
 ## 🚀 Deployment
+
+### 📱 Deploy Online (Use App on Phone Without Local Backend)
+
+**Want to use your app on your phone without running the backend locally?** 
+
+👉 **See [QUICK_DEPLOYMENT.md](QUICK_DEPLOYMENT.md) for a 5-minute setup guide!**
+
+👉 **See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for detailed deployment instructions.**
+
+**Quick Summary:**
+1. Deploy backend to Railway/Render/Heroku (free tiers available)
+2. Configure app on phone with the deployed backend URL
+3. Done! App works from anywhere without local backend
 
 ### Backend Deployment
 1. **Build JAR file**

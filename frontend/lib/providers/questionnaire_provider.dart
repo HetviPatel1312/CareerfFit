@@ -73,8 +73,9 @@ class QuestionnaireProvider with ChangeNotifier {
         completionPercentage: 100,
       );
 
-      // First try to get recommendations directly from Gemini (if configured).
-      final recommendations = await ApiService.submitToGemini(request);
+      // Submit to backend to save questionnaire and get recommendations
+      // The backend will also automatically add these careers to the user's dashboard
+      final recommendations = await ApiService.submitQuestionnaire(request);
       _setRecommendations(recommendations);
 
       return true;
