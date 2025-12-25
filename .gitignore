@@ -1,0 +1,253 @@
+# ============================================
+# CareerFit Project - Git Ignore Rules
+# ============================================
+
+# ===== SENSITIVE FILES =====
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.p12
+secrets/
+
+# ===== BACKEND (Java/Spring Boot) =====
+# Maven
+backend/target/
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+backend/pom.xml.tag
+backend/pom.xml.releaseBackup
+backend/pom.xml.versionsBackup
+backend/pom.xml.next
+backend/release.properties
+backend/dependency-reduced-pom.xml
+backend/buildNumber.properties
+backend/.mvn/timing.properties
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Compiled class files
+backend/**/*.class
+backend/**/*.jar
+backend/**/*.war
+backend/**/*.ear
+backend/**/*.zip
+backend/**/*.tar.gz
+backend/**/*.rar
+
+# Logs
+backend/*.log
+backend/**/*.log
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# IDE - IntelliJ IDEA
+backend/.idea/
+backend/*.iml
+backend/*.iws
+backend/*.ipr
+backend/out/
+
+# IDE - Eclipse
+backend/.classpath
+backend/.project
+backend/.settings/
+backend/bin/
+
+# Maven wrapper (if included)
+backend/.mvn/wrapper/maven-wrapper.properties
+
+# Maven local repository (if accidentally included)
+backend/apache-maven-*/
+backend/maven/
+
+# ===== FRONTEND (Flutter/Dart) =====
+# Flutter/Dart/Pub
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+frontend/**/build/
+frontend/**/*.iml
+frontend/**/*.ipr
+frontend/**/*.iws
+
+# Flutter build outputs
+frontend/**/app/build/
+frontend/**/app/debug/
+frontend/**/app/profile/
+frontend/**/app/release/
+frontend/**/app/outputs/
+
+# iOS
+frontend/ios/Pods/
+frontend/ios/.symlinks/
+frontend/ios/Flutter/Flutter.framework
+frontend/ios/Flutter/Flutter.podspec
+frontend/ios/Flutter/Generated.xcconfig
+frontend/ios/Flutter/app.flx
+frontend/ios/Flutter/app.zip
+frontend/ios/Flutter/flutter_assets/
+frontend/ios/Flutter/flutter_export_environment.sh
+frontend/ios/ServiceDefinitions.json
+frontend/ios/Runner/GeneratedPluginRegistrant.*
+
+# Android
+frontend/android/.gradle/
+frontend/android/captures/
+frontend/android/gradlew
+frontend/android/gradlew.bat
+frontend/android/local.properties
+frontend/android/**/build/
+frontend/android/.idea/
+frontend/android/app/release/
+frontend/android/app/debug/
+frontend/android/app/profile/
+
+# Web
+frontend/web/*.dart.js
+frontend/web/*.dart.js.map
+frontend/web/*.js_
+frontend/web/*.js.deps
+frontend/web/*.js.map
+
+# Coverage
+frontend/coverage/
+frontend/.coverage
+frontend/htmlcov/
+
+# ===== DATABASE =====
+*.db
+*.sqlite
+*.sqlite3
+database/*.sql.backup
+database/*.dump
+
+# ===== OPERATING SYSTEM =====
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===== IDE & EDITORS =====
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# ===== TEMPORARY FILES =====
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+temp/
+
+# ===== ARCHIVES =====
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+maven.zip
+flutter.zip
+flutter_windows.zip
+
+# ===== INSTALLERS =====
+*.exe
+*.msi
+*.dmg
+*.pkg
+postgresql-installer.exe
+
+# ===== DOCUMENTATION BUILD =====
+docs/_build/
+site/
+
+# ===== TESTING =====
+.coverage
+.pytest_cache/
+test-results/
+coverage/
+
+# ===== MISC =====
+# Analysis files
+frontend/analysis*.txt
+frontend/analyze_output.txt
+frontend/analysis_output.txt
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Local configuration
+local.properties
+local_settings.py
+
+# Package files
+*.gem
+*.egg
+*.egg-info/
+dist/
+build/
+

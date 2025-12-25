@@ -1,0 +1,2 @@
+web: java -jar target/career-pathway-0.0.1-SNAPSHOT.jar
+
